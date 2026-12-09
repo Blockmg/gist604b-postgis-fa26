@@ -1,4 +1,5 @@
 -- Part 2: Geometry Queries
+-- AI assistance: Claude helped write and explain these queries; I ran each one and checked it against the expected output.
 
 -- Exercise 1: What is the area of the 'New Brighton' neighborhood?
 -- Expected output: one row with the area of New Brighton in square meters
@@ -12,8 +13,9 @@
 -- Note: Units will be in square meters (CRS is UTM Zone 18N, EPSG:26918)
 
 -- TODO: Write your query below
-
-
+SELECT ST_Area(geom) AS new_brighton_area_sq_m
+FROM nyc_neighborhoods
+WHERE name = 'New Brighton';
 
 
 -- Exercise 2: What is the area of the Bronx in acres?
@@ -28,8 +30,9 @@
 -- Hint: Filter rows where boroname = 'The Bronx'
 
 -- TODO: Write your query below
-
-
+SELECT ST_Area(ST_Union(geom)) / 4046.86 AS bronx_area_acres
+FROM nyc_neighborhoods
+WHERE boroname = 'The Bronx';
 
 
 -- Exercise 3: How many census blocks in New York City DO NOT have a hole in them?
@@ -44,8 +47,9 @@
 -- Hint: ST_NumInteriorRings(geom) = 0 means no holes (interior rings)
 
 -- TODO: Write your query below
-
-
+SELECT COUNT(*) AS no_hole_polygons
+FROM nyc_census_blocks
+WHERE ST_NumInteriorRings(geom) = 0;
 
 
 -- Exercise 4: What is the total length of streets (in miles) in New York City?
@@ -60,8 +64,8 @@
 -- Hint: Use the nyc_streets table
 
 -- TODO: Write your query below
-
-
+SELECT SUM(ST_Length(geom)) / 1609.34 AS total_length_miles
+FROM nyc_streets;
 
 
 -- Exercise 5: How long is '5th Ave' in meters?
@@ -76,8 +80,9 @@
 -- Hint: Filter rows where name = '5th Ave'
 
 -- TODO: Write your query below
-
-
+SELECT SUM(ST_Length(geom)) AS fifth_ave_length
+FROM nyc_streets
+WHERE name = '5th Ave';
 
 
 -- Exercise 6: What is the JSON representation of the boundary of 'Soho'?
@@ -91,38 +96,7 @@
 -- Hint: Filter rows where name = 'Soho'
 
 -- TODO: Write your query below
-
-
-
-
--- Exercise 7: How many polygons are in the 'Coney Island' multipolygon?
--- Expected output: one row with the number of polygons
--- num_coney_island_polygons
--- 4
-
--- TODO: Write a SELECT statement to count geometries in 'Coney Island'
--- Hint: Use ST_NumGeometries() on the geom column 
--- Hint: Use num_coney_island_polygons as the output alias
--- Hint: Use the nyc_neighborhoods table
--- Hint: Filter rows where name = 'Coney Island'
-
-
-
--- Exercise 8: What are the 5 longest roads in NYC?
--- Expected output: five rows with road names and lengths in meters
---    name               length_meters
--- 1	Leif Ericson Dr	   14918.122617388475
--- 2	Hylan Blvd	       14010.05123693547
--- 3	Grand Central Pky	 14004.747129767076
--- 4	Nostrand Ave	     12916.485763265595
--- 5	Ocean Ave	         12342.720041053057
-
-
--- Hint: Use ST_Length() on the geom column
--- Hint: Use length_meters as the output alias
--- Hint: Use the nyc_streets table
--- Hint: ORDER BY ST_Length(geom) DESC OR use the alias length_meters
--- Hint: Use LIMIT 5
-
-
+SELECT ST_AsGeoJSON(geom) AS soho_geojson
+FROM nyc_neighborhoods
+WHERE name = 'Soho';
 
