@@ -9,9 +9,9 @@
 -- Hint: Filter rows where name = 'Queensboro Brg'
 
 -- TODO: Write your query below
-
-
-
+SELECT ST_AsText(geom) AS queensboro
+FROM nyc_streets
+WHERE name = 'Queensboro Brg';
 
 -- Exercise 2: What neighborhood and borough is Queensboro Brg in?
 -- Expected output: one row with neighborhood name and borough
@@ -24,6 +24,9 @@
 -- Hint: Use the SQL query from Exercise 1 to get the geometry of Queensboro Brg in the WHERE clause
 
 -- TODO: Write your query below
+SELECT name AS neighborhood, boroname AS borough
+FROM nyc_neighborhoods
+WHERE ST_Intersects(geom, (SELECT geom FROM nyc_streets WHERE name = 'Queensboro Brg'));
 
 
 
@@ -31,9 +34,9 @@
 -- Exercise 3: What streets does Queensboro Brg intersect with?
 -- Expected output: multiple rows with intersecting street names
 --    name
--- 1	21st St
--- 2	23rd St
--- 3	Queensborough Plaza
+-- 1    21st St
+-- 2    23rd St
+-- 3    Queensborough Plaza
 
 -- Hint: Use the name column from the nyc_streets table
 -- Hint: Use ST_Intersects(geom, ...) in the WHERE clause
@@ -42,6 +45,11 @@
 -- Hint: Exclude NULL street names using name IS NOT NULL in the WHERE clause
 
 -- TODO: Write your query below
+SELECT name
+FROM nyc_streets
+WHERE ST_Intersects(geom, (SELECT geom FROM nyc_streets WHERE name = 'Queensboro Brg'))
+  AND name != 'Queensboro Brg'
+  AND name IS NOT NULL;
 
 
 
@@ -57,6 +65,6 @@
 -- Hint: Use the SQL query from Exercise 1 to get the geometry of Queensboro Brg in the WHERE clause
 
 -- TODO: Write your query below
-
-
-
+SELECT SUM(popn_total) AS total_population
+FROM nyc_census_blocks
+WHERE ST_DWithin(geom, (SELECT geom FROM nyc_streets WHERE name = 'Queensboro Brg'), 50);
