@@ -1,34 +1,37 @@
-# Python GIS & Containerization
+# PostGIS Spatial SQL: New York City
 
 **Student:** Maiya Block Ngaybe
 **Course:** GIST 604B – Open Source GIS
-**Module:** Module 3 – Python GIS & Containerization
+**Module:** Module 4 – PostGIS Database Orchestration
 **University of Arizona**
 
 ## Project Description
-This project builds reusable, tested Python functions for geospatial data processing inside a containerized development environment (GitHub Codespaces). It covers tabular analysis with pandas, vector analysis with GeoPandas (reading files, CRS transformation, geometry operations, spatial relationships, spatial joins and overlays), and a raster remote-sensing workflow with Rasterio.
+This project runs a PostGIS spatial database in a Docker container and uses SQL to analyze New York City census blocks, neighborhoods, streets and subway stations. I wrote 20 queries that move from basic attribute queries to geometry measurements, spatial relationships, and spatial joins, and checked each result against the expected output.
 
 ## Tools and Technologies
-- Python, pandas, GeoPandas, Shapely, Rasterio, matplotlib
-- pytest and uv for testing and environment management
-- GitHub Codespaces (Docker dev container)
-- Jupyter notebooks
+- PostgreSQL 15 and PostGIS 3.3
+- SQL (aggregation, subqueries, joins)
+- Docker Compose
+- psql and the VS Code PostgreSQL extension
 
 ## What I Did
-- Implemented pandas functions for loading, filtering and summarizing tabular data
-- Implemented seven GeoPandas functions for reading data, exploring properties, transforming CRS, geometry operations, spatial relationships, spatial joins, and overlays with visualization
-- Developed and tested each function in notebooks, then moved it into `src/`
-- Ran the pytest test suites to verify each function
-- Completed a Rasterio remote-sensing workflow notebook
+- Started a PostGIS database with Docker Compose and loaded NYC shapefiles with `shp2pgsql`
+- Wrote attribute queries for population totals, percentages and averages by borough
+- Measured areas and lengths with `ST_Area`, `ST_Length` and `ST_Union`, and exported geometry as GeoJSON
+- Answered spatial relationship questions with `ST_Intersects` and `ST_DWithin`
+- Built spatial joins with GIST indexes to find subway stations by neighborhood and population density
 
 ## How to View / Run
-1. Open the repository in GitHub Codespaces (Code → Codespaces → Create codespace on main). The dev container installs all dependencies.
-2. Run the tests: `uv run pytest tests/ -v`
-3. Open the notebooks in `notebooks/` and select the project's Python kernel to explore the workflows.
+1. Open the repository in GitHub Codespaces and start the database: `docker compose up -d`
+2. Load the NYC data as described in the course instructions.
+3. Run any query file, for example: `psql -h localhost -U postgres -d nyc -P pager=off -f sql/04_spatial_joins.sql`
 
 ## Repository Structure
-- `src/` – implemented functions (`pandas_basics.py`, `geopandas_basics.py`) and a data download helper
-- `notebooks/` – exploration notebooks in `pandas/`, `geopandas/` and `rasterio/` folders
-- `tests/` – pytest test suites for the pandas and GeoPandas functions
-- `data/` – sample datasets (cities, ecoregions, protected areas, weather and temperature data)
-- `pyproject.toml`, `uv.lock` – Python environment definition
+- `sql/01_basic_sql_queries.sql` – attribute queries
+- `sql/02_geometry_queries.sql` – geometry measurements
+- `sql/03_spatial_relationships.sql` – spatial relationship queries
+- `sql/04_spatial_joins.sql` – spatial joins and indexes
+- `demos/` – instructor demo SQL scripts from the lectures
+- `docker-compose.yml` – PostGIS container definition
+- `.devcontainer/` – Codespaces configuration
+- 
